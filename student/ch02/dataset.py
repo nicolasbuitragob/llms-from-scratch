@@ -17,7 +17,7 @@ The target should be the input shifted one token forward.
 """
 
 import torch
-from torch.utils.data import Dataset
+from torch.utils.data import DataLoader, Dataset
 
 
 class GPTDatasetV1(Dataset):
@@ -49,12 +49,18 @@ class GPTDatasetV1(Dataset):
 
 
   
-def create_dataloader_v1():
-    return
+def create_dataloader_v1(token_ids:list[int],
+                         batch_size:int, 
+                         context_length:int,
+                         stride:int = 1,
+                         shuffle:bool = False, 
+                         drop_last:bool = True)-> torch.utils.data.DataLoader:
+
+    dataset = GPTDatasetV1(token_ids, context_length, stride)
+    return DataLoader(dataset, batch_size=batch_size, shuffle=shuffle, drop_last=drop_last)
 
 if __name__ == "__main__":
     # Example usage
     token_ids = [1,2,3,4,5,6,7,8,9,10]
     context_length = 5
     dataset = GPTDatasetV1(token_ids, context_length)
-    print(dataset[0])

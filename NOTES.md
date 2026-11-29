@@ -32,6 +32,7 @@ Notes for the tutor. Read at the start of each session. Update at the end.
 | (earlier)  | Ch 2.5: tiktoken BPE                 | Done. All tests pass. |
 | 2026-10-10 | Ch 2.6: sliding windows / Dataset    | In progress. Loop body is empty. |
 | 2026-10-11 | Ch 2.6: sliding windows              | Loop correct. Learned: expected values come from hand calculation, not a formula in the test; parametrize. Found the off-by-one only after writing targets by hand. Forgot the 3-window result once (recall slip). |
+| 2026-11-29 | Ch 2.6: Dataset + DataLoader         | Done. 6/6 tests pass with learner-predicted values, shapes, and dtypes. Switched to core-only coding + test scaffolds with prediction blanks. |
 
 ## Observed misconceptions (corrected in Ch 1)
 
@@ -50,18 +51,10 @@ Check these again in recall questions. Storage strength is not yet proven.
 | 2026-10-11 | Why BPE needs no `<|unk|>`        | Partial. Said "byte pair encoding" but not the fallback to sub-words and single bytes. |
 | 2026-10-11 | Order of zero_grad / backward / step | Wrong. Thinks backward computes the loss. Did not know `zero_grad()` or that gradients accumulate. |
 
-## Open points for Ch 2.6 (dataset)
+## Next up: Ch 2.7–2.8 (embeddings)
 
-Keep it focused on the core LLM mechanics (skip defensive validation boilerplate):
-
-- Turn `GPTDatasetV1` into a `torch.utils.data.Dataset` (`__init__` builds the sliding-window tensor pairs once, `__len__`, `__getitem__` returns `(input_tensor, target_tensor)` with `torch.long` dtype and shape `(context_length,)`).
-- Add a thin `create_dataloader_v1` wrapper using `torch.utils.data.DataLoader` so batches have shape `(batch_size, context_length)`.
-- Pass 4 focused test scaffolds (learner fills in expected values/shapes before running):
-  1. Exact shifted pair values.
-  2. Dataset length across different strides.
-  3. Item shape `(context_length,)` and dtype `torch.long`.
-  4. Batched `DataLoader` shape `(batch_size, context_length)`.
-- Then move to Ch 2.7–2.8 (embeddings).
+- Supply file skeleton for `student/ch02/embeddings.py` and 4–5 focused test scaffolds with prediction blanks in `student/ch02/tests/test_embeddings.py`.
+- Start next session with recall on `zero_grad / backward / step` order and `context_length == len(token_ids)`.
 
 ## Review queue (spaced retrieval)
 
