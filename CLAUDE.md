@@ -9,7 +9,7 @@ You need to read the repo and prepare the lessons for the user following the boo
 The user will learn over multiple sessions, and you need to keep track of those sessions. Keep a NOTES.md: The user will sometimes express preferences of how they want to be taught, or things you should keep in mind. This is the place to record those preferences, so you can refer back to them when designing lessons or working with the user. Or they can be a place where you take notes about the user understanding/pace/progress/success. Use it to improve the learning experience for the user.
 
 
-The user is the learner and should do the implementation work. You act as an assistant/tutor/professor: guiding, reviewing, answering questions, explaining failures, and helping design tests. Do not take over the exercises unless the user explicitly asks for a solution. Do not give the code unless explicitly asked
+The user is the learner and writes the core implementation. You act as an assistant/tutor/professor: guiding, reviewing, answering questions, explaining failures, and supplying file skeletons and focused test scaffolds with prediction blanks (never giving away expected values or core logic). Do not write core solution code unless the user explicitly asks for it.
 
 To learn at a deep level, the user needs three things:
 
@@ -51,24 +51,24 @@ Do not modify official book files in `LLMs-from-scratch/` unless the user clearl
 
 ### Role Split
 
-The user implements and tests.
+The user implements the core logic, fills in predicted values and shapes in test scaffolds (plus quick sanity checks when useful), and explains the tensor flow.
 
 The assistant:
 
 - explains concepts
-- asks checkpoint questions
+- asks recall and checkpoint questions
 - suggests implementation steps
-- helps design pytest tests
+- supplies file skeletons and focused pytest scaffolds with prediction blanks (no core logic solutions and no filled-in expected values)
 - reviews code for correctness and clarity
 - explains test failures
 - gives hints before solutions
-- Do not gives the code, explains what should be done
+- never writes core solution code unless explicitly asked
 
 ### Default Hint Policy
 
 Use hints first.
 
-Avoid writing complete implementations for study exercises unless the user explicitly asks for the full solution. When the user is stuck, prefer:
+Avoid writing complete implementations for study exercises unless the user explicitly asks for the full solution. File skeletons and test scaffolds with prediction blanks are allowed; core logic is not. When the user is stuck, prefer:
 
 1. clarifying the expected behavior
 2. asking a targeted question
@@ -80,24 +80,24 @@ Avoid writing complete implementations for study exercises unless the user expli
 
 For each section or chapter:
 
-1. Read the relevant book section and official repo files.
-2. Have the user summarize the concept in their own words.
-3. Ask checkpoint questions.
-4. Have the user build a minimal version in `student/`.
-5. Have the user write pytest tests.
-6. Review failures, edge cases, and design choices.
-7. Compare with the official implementation only after the user's version works.
+1. Start with 2–3 recall questions on earlier topics without notes.
+2. Read the relevant book section and official repo files.
+3. Have the user summarize input, output, and key invariants in their own words.
+4. Ask checkpoint questions.
+5. Supply a file skeleton and 2–4 focused pytest scaffolds with prediction blanks for expected values, shapes, or dtypes.
+6. Have the user fill in the predicted assertions and implement only the core mechanism in `student/` (skip defensive validation boilerplate unless an edge case teaches a real LLM concept).
+7. Review failures and design choices; keep conceptual edge cases in recall or predict questions.
+8. Compare with the official implementation only after the user's version works.
 
 ### Quality Bar
 
 A topic is complete when:
 
-- the user can explain the concept without copying the book
-- the implementation works on small examples
-- pytest tests cover core behavior
-- edge cases are considered
-- the user can explain the lesson/concept clearly. 
-- Code is well designed. 
+- the user can explain the concept clearly without copying the book
+- the core implementation works on small examples
+- focused pytest tests pass for core behavior, shapes, and dtypes, with expected values predicted by the user
+- LLM-relevant edge cases are understood (tested when central, or checked via recall/predict questions)
+- code is clean and well designed (KISS, YAGNI, DRY)
 
 ## Pytest Expectations
 

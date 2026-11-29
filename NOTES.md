@@ -7,10 +7,14 @@ Notes for the tutor. Read at the start of each session. Update at the end.
 - Communication: ASD-STE100 Simplified Technical English.
 - Prefers diagrams and visualizations over long text. Tufte style, clean typography.
   A simple question does not need an HTML artifact.
-- Hints first. No code unless the learner asks for it.
-- Goal is storage strength, not fluency: use retrieval practice and desirable difficulty.
-- Pytest: learn basic unit and end-to-end testing, not pytest expertise.
-- Code must be well designed: KISS, YAGNI, DRY. Imports at top of file.
+- Hints first. No solution code unless the learner asks for it.
+- Goal is storage strength, not fluency: use retrieval practice, shape tracing, and desirable difficulty.
+- Pace and workflow (updated 2026-11-29, combo of core-only coding + test scaffolds with prediction blanks):
+  - Tutor supplies the file skeleton and 2 to 4 focused pytest test scaffolds with blanks (`...` / `# predict`) for expected values, shapes, and dtypes. Never give away the expected answers in tests.
+  - Learner fills in the predicted assertions before running pytest, then writes the core implementation themselves (10 to 30 lines of the real mechanism).
+  - Skip defensive input-validation boilerplate and bloated test suites. Keep conceptual LLM edge cases (e.g., `context_length == len(token_ids)` giving 0 windows) as recall/predict questions, and only test an edge case when it is central (e.g., sequence length > context length in positional embeddings).
+  - Learner can still add a quick sanity check when useful, without test-writing grind.
+- Code must be clean: KISS, YAGNI, DRY. Imports at top of file.
 
 ## Session protocol
 
@@ -46,23 +50,24 @@ Check these again in recall questions. Storage strength is not yet proven.
 | 2026-10-11 | Why BPE needs no `<|unk|>`        | Partial. Said "byte pair encoding" but not the fallback to sub-words and single bytes. |
 | 2026-10-11 | Order of zero_grad / backward / step | Wrong. Thinks backward computes the loss. Did not know `zero_grad()` or that gradients accumulate. |
 
-## Open points for Ch 2.6 (dataset) review
+## Open points for Ch 2.6 (dataset)
 
-Discuss with the learner. Do not fix for them.
+Keep it focused on the core LLM mechanics (skip defensive validation boilerplate):
 
-- `test_dataset_length_depends_on_context_length_and_stride`: expected windows and expected
-  values do not agree with each other (formula, `[[3, 4, 5]]` target for stride 1).
-- `test_dataset_item_shapes_match_context_length` checks the number of windows, not the length of one item.
-- `test_dataset_item_dtypes_are_integer_token_ids` checks a list of lists for `int`.
-- `test_dataloader_batch_shape` raises `NotImplementedError` without a skip marker.
-- Design: `GPTDatasetV1` is not yet a `torch.utils.data.Dataset` (`__len__`, `__getitem__`),
-  and `create_input_target_pairs` takes the same args as `__init__` (duplicated state).
-- `stride == 0` passes validation; `range` then raises an unclear "arg 3 must not be zero" error.
-- `context_length == len(token_ids)` passes validation but gives 0 windows (each window needs `context_length + 1` tokens).
+- Turn `GPTDatasetV1` into a `torch.utils.data.Dataset` (`__init__` builds the sliding-window tensor pairs once, `__len__`, `__getitem__` returns `(input_tensor, target_tensor)` with `torch.long` dtype and shape `(context_length,)`).
+- Add a thin `create_dataloader_v1` wrapper using `torch.utils.data.DataLoader` so batches have shape `(batch_size, context_length)`.
+- Pass 4 focused test scaffolds (learner fills in expected values/shapes before running):
+  1. Exact shifted pair values.
+  2. Dataset length across different strides.
+  3. Item shape `(context_length,)` and dtype `torch.long`.
+  4. Batched `DataLoader` shape `(batch_size, context_length)`.
+- Then move to Ch 2.7–2.8 (embeddings).
 
 ## Review queue (spaced retrieval)
 
-- Why are targets shifted one token forward?
-- Why does BPE not need `<|unk|>`?
+- What is the order of `zero_grad()` / `backward()` / `step()`, and why does `zero_grad()` exist?
 - What does `loss.backward()` change? What does it not change?
+- Why are targets shifted one token forward?
+- Why does `context_length == len(token_ids)` produce 0 windows?
+- Why does BPE not need `<|unk|>`?
 - Token vs token ID vs embedding.
