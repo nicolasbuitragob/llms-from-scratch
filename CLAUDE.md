@@ -85,7 +85,7 @@ For each section or chapter:
 3. Have the user summarize input, output, and key invariants in their own words.
 4. Ask checkpoint questions.
 5. Supply a file skeleton and 2–4 focused pytest scaffolds with prediction blanks for expected values, shapes, or dtypes.
-6. Have the user fill in the predicted assertions and implement only the core mechanism in `student/` (skip defensive validation boilerplate unless an edge case teaches a real LLM concept).
+6. Have the user implement the core mechanism in `student/` first (skip defensive validation boilerplate unless an edge case teaches a real LLM concept), then fill in the predicted assertions by hand, then run pytest. Never direct the user to work on or run tests before implementing the module file.
 7. Review failures and design choices; keep conceptual edge cases in recall or predict questions.
 8. Compare with the official implementation only after the user's version works.
 
